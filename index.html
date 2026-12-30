@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Painel demonstrativo e fictício de controle de estoque para um negócio local, feito com HTML, CSS e JavaScript puros.">
+  <title>Controle de Estoque — Exemplo Demonstrativo</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#conteudo">Pular para o conteúdo principal</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <div>
+        <p class="eyebrow">Exemplo de portfólio</p>
+        <h1>Controle de Estoque</h1>
+        <p class="subtitle">Painel fictício para organizar produtos de um negócio local.</p>
+      </div>
+      <span class="badge" aria-label="Projeto demonstrativo">Demonstração</span>
+    </div>
+  </header>
+
+  <main id="conteudo" class="container">
+    <section class="notice" aria-labelledby="aviso-titulo">
+      <h2 id="aviso-titulo">Aviso demonstrativo</h2>
+      <p>
+        Todos os produtos, preços e quantidades exibidos são fictícios. Este painel não está
+        conectado a nenhum sistema real: as alterações ficam salvas apenas no
+        <strong>localStorage do seu navegador</strong>.
+      </p>
+    </section>
+
+    <section aria-labelledby="resumo-titulo">
+      <h2 id="resumo-titulo" class="section-title">Resumo do estoque</h2>
+      <div class="stats-grid">
+        <article class="stat-card">
+          <h3>Produtos cadastrados</h3>
+          <p class="stat-value" id="total-produtos">0</p>
+        </article>
+        <article class="stat-card">
+          <h3>Unidades em estoque</h3>
+          <p class="stat-value" id="total-unidades">0</p>
+        </article>
+        <article class="stat-card">
+          <h3>Valor estimado</h3>
+          <p class="stat-value" id="valor-total">R$ 0,00</p>
+        </article>
+        <article class="stat-card stat-card--alert">
+          <h3>Com estoque baixo</h3>
+          <p class="stat-value" id="total-baixo">0</p>
+        </article>
+      </div>
+    </section>
+
+    <section id="alerta-estoque" class="alert" aria-labelledby="alerta-titulo" hidden>
+      <h2 id="alerta-titulo">⚠ Alerta de estoque baixo</h2>
+      <p>Os produtos abaixo estão no estoque mínimo ou abaixo dele e podem precisar de reposição:</p>
+      <ul id="lista-alerta"></ul>
+    </section>
+
+    <div class="layout">
+      <section class="panel" aria-labelledby="adicionar-titulo">
+        <h2 id="adicionar-titulo">Adicionar produto</h2>
+        <form id="form-produto" novalidate>
+          <div class="field">
+            <label for="nome">Nome do produto *</label>
+            <input id="nome" name="nome" type="text" maxlength="80" required
+                   placeholder="Ex.: Café torrado 500 g" autocomplete="off">
+          </div>
+
+          <div class="field">
+            <label for="categoria">Categoria *</label>
+            <select id="categoria" name="categoria" required>
+              <option value="">Selecione uma categoria</option>
+              <option value="Alimentos">Alimentos</option>
+              <option value="Bebidas">Bebidas</option>
+              <option value="Limpeza">Limpeza</option>
+              <option value="Higiene">Higiene</option>
+              <option value="Papelaria">Papelaria</option>
+              <option value="Outros">Outros</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="codigo">Código interno (SKU)</label>
+            <input id="codigo" name="codigo" type="text" maxlength="30"
+                   placeholder="Ex.: CAF-500" autocomplete="off">
+            <p class="hint">Opcional. Se ficar vazio, um código fictício será gerado.</p>
+          </div>
+
+          <div class="field-row">
+            <div class="field">
+              <label for="quantidade">Quantidade inicial *</label>
+              <input id="quantidade" name="quantidade" type="number" min="0" step="1" value="0" required>
+            </div>
+            <div class="field">
+              <label for="estoque-minimo">Estoque mínimo *</label>
+              <input id="estoque-minimo" name="estoqueMinimo" type="number" min="0" step="1" value="5" required>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="preco">Preço unitário (R$) *</label>
+            <input id="preco" name="preco" type="number" min="0" step="0.01" placeholder="0,00" required>
+          </div>
+
+          <button class="button button--primary button--full" type="submit">Adicionar ao estoque</button>
+        </form>
+      </section>
+
+      <section class="panel panel--wide" aria-labelledby="produtos-titulo">
+        <div class="panel-header">
+          <h2 id="produtos-titulo">Produtos</h2>
+          <div class="actions">
+            <button class="button button--secondary" id="exportar-csv" type="button">Exportar CSV</button>
+            <button class="button button--ghost" id="restaurar-exemplos" type="button">Restaurar exemplos</button>
+          </div>
+        </div>
+
+        <form class="filters" id="form-filtros" role="search">
+          <div class="field">
+            <label for="busca">Buscar por nome ou código</label>
+            <input id="busca" type="search" placeholder="Digite para buscar…" autocomplete="off">
+          </div>
+          <div class="field">
+            <label for="filtro-categoria">Filtrar por categoria</label>
+            <select id="filtro-categoria">
+              <option value="">Todas as categorias</option>
+              <option value="Alimentos">Alimentos</option>
+              <option value="Bebidas">Bebidas</option>
+              <option value="Limpeza">Limpeza</option>
+              <option value="Higiene">Higiene</option>
+              <option value="Papelaria">Papelaria</option>
+              <option value="Outros">Outros</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="filtro-status">Filtrar por situação</label>
+            <select id="filtro-status">
+              <option value="">Todas as situações</option>
+              <option value="ok">Estoque normal</option>
+              <option value="baixo">Estoque baixo</option>
+              <option value="zerado">Sem estoque</option>
+            </select>
+          </div>
+        </form>
+
+        <p class="result-count" id="contador-resultados" aria-live="polite"></p>
+
+        <div class="table-wrapper" tabindex="0" aria-label="Tabela de produtos com rolagem horizontal quando necessário">
+          <table>
+            <caption class="visually-hidden">
+              Lista de produtos fictícios com quantidade, preço, situação do estoque e ações de entrada e saída.
+            </caption>
+            <thead>
+              <tr>
+                <th scope="col">Produto</th>
+                <th scope="col">Categoria</th>
+                <th scope="col">Quantidade</th>
+                <th scope="col">Mínimo</th>
+                <th scope="col">Preço unit.</th>
+                <th scope="col">Valor em estoque</th>
+                <th scope="col">Situação</th>
+                <th scope="col">Movimentar</th>
+                <th scope="col"><span class="visually-hidden">Remover</span></th>
+              </tr>
+            </thead>
+            <tbody id="lista-produtos"></tbody>
+          </table>
+          <p class="empty-state" id="estado-vazio" hidden>
+            Nenhum produto encontrado. Ajuste a busca ou os filtros, adicione um produto
+            ou restaure os exemplos.
+          </p>
+        </div>
+      </section>
+    </div>
+
+    <p class="feedback" id="feedback" role="status" aria-live="polite"></p>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p>Exemplo fictício de portfólio, feito com HTML, CSS e JavaScript puros — sem dependências externas.</p>
+    </div>
+  </footer>
+</body>
+</html>
